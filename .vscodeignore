@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+.eslintrc.json
+tsconfig.json
+jest.config.js
+**/*.test.ts
+**/*.property.test.ts
+**/__tests__/**
+node_modules/**
+coverage/**
+*.vsix
+.DS_Store

@@ -1,0 +1,103 @@
+{
+  "name": "github-actions-version-lens",
+  "displayName": "GitHub Actions Version Lens",
+  "description": "Inline version information and upgrade suggestions for GitHub Actions in workflow files",
+  "version": "0.1.0",
+  "publisher": "github-actions-version-lens",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:yaml",
+    "workspaceContains:**/.github/workflows/*.yml",
+    "workspaceContains:**/.github/workflows/*.yaml"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "githubActionsVersionLens.upgradeAction",
+        "title": "Upgrade GitHub Action"
+      },
+      {
+        "command": "githubActionsVersionLens.upgradeAllActions",
+        "title": "Upgrade All GitHub Actions"
+      },
+      {
+        "command": "githubActionsVersionLens.refreshVersions",
+        "title": "Refresh Action Versions"
+      },
+      {
+        "command": "githubActionsVersionLens.clearCache",
+        "title": "Clear Version Cache"
+      },
+      {
+        "command": "githubActionsVersionLens.testCodeLens",
+        "title": "Test CodeLens (Debug)"
+      }
+    ],
+    "configuration": {
+      "title": "GitHub Actions Version Lens",
+      "properties": {
+        "githubActionsVersionLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable or disable automatic version checking"
+        },
+        "githubActionsVersionLens.cacheDuration": {
+          "type": "number",
+          "default": 3600,
+          "description": "Cache duration in seconds for version information (default: 1 hour)"
+        },
+        "githubActionsVersionLens.excludedActions": {
+          "type": "array",
+          "default": [],
+          "description": "List of actions to exclude from version checking (format: owner/repo)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "githubActionsVersionLens.showCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show or hide CodeLens displays"
+        },
+        "githubActionsVersionLens.debugMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug logging"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "clean": "rm -rf dist",
+    "compile": "tsc -p ./",
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "watch": "tsc -watch -p ./",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.10.6",
+    "@types/vscode": "^1.85.0",
+    "@typescript-eslint/eslint-plugin": "^6.17.0",
+    "@typescript-eslint/parser": "^6.17.0",
+    "esbuild": "^0.19.11",
+    "eslint": "^8.56.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "fast-check": "^3.15.0",
+    "js-yaml": "^4.1.0"
+  }
+}
