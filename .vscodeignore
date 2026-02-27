@@ -5,6 +5,7 @@ src/**
 .eslintrc.json
 tsconfig.json
 jest.config.js
+justfile
 **/*.test.ts
 **/*.property.test.ts
 **/__tests__/**
@@ -12,3 +13,8 @@ node_modules/**
 coverage/**
 *.vsix
 .DS_Store
+.github/**
+.git/**
+.kiro/**
+*.md.backup
+*.log

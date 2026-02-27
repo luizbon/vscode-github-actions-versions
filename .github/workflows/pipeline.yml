@@ -1,0 +1,117 @@
+name: Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node and Dependencies
+        uses: ./.github/actions/setup-node-deps
+        with:
+          node-version: 24
+          fetch-depth: 0
+
+      - name: Compile
+        run: npm run compile
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-output
+          path: |
+            dist/
+            resources/
+            package.json
+            package-lock.json
+            .vscodeignore
+            README.md
+
+  test:
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Setup Node and Dependencies
+        uses: ./.github/actions/setup-node-deps
+        with:
+          node-version: 24
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: .
+
+        - name: Run Tests (Linux)
+          if: runner.os == 'Linux'
+          run: xvfb-run -a npm test
+
+        - name: Run Tests (Windows/Mac)
+          if: runner.os != 'Linux'
+          run: npm test
+  
+  release:
+    needs: [build, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: Release
+    permissions:
+      contents: write
+    steps:
+      - name: Setup Node and Dependencies
+        uses: ./.github/actions/setup-node-deps
+        with:
+          node-version: 24
+      
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: .
+
+      - name: Publish to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          chmod +x .github/scripts/version-bump.sh
+          .github/scripts/version-bump.sh false main
+
+  prerelease:
+    needs: [build, test]
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'pre-release')
+    runs-on: ubuntu-latest
+    environment: Pre-Release
+    permissions:
+      contents: write
+    steps:
+      - name: Setup Node and Dependencies
+        uses: ./.github/actions/setup-node-deps
+        with:
+          node-version: 24
+          fetch-depth: 0
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: build-output
+          path: .
+
+      - name: Publish Pre-release to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          chmod +x .github/scripts/version-bump.sh
+          .github/scripts/version-bump.sh true ${{ github.head_ref }}

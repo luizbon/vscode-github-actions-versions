@@ -4,10 +4,38 @@
   "description": "Inline version information and upgrade suggestions for GitHub Actions in workflow files",
   "version": "0.1.0",
   "publisher": "github-actions-version-lens",
+  "author": {
+    "name": "Your Name"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/github-actions-version-lens"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/github-actions-version-lens/issues"
+  },
+  "homepage": "https://github.com/yourusername/github-actions-version-lens#readme",
+  "keywords": [
+    "github",
+    "actions",
+    "workflow",
+    "version",
+    "upgrade",
+    "codelens",
+    "ci",
+    "cd"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#2088FF",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
+    "Linters",
     "Other"
   ],
   "activationEvents": [
